@@ -70,6 +70,7 @@ export default [
       indent: false,
       name,
       sourcemap: true,
+      sourcemapScopes: false,
     },
     plugins: [
       resolve(),
