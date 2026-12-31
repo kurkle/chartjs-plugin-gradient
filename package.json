@@ -74,6 +74,7 @@
   },
   "scripts": {
     "build": "rollup -c && kurkle-build-cjs-types --dir types",
+    "build:bundles": "rollup -c",
     "dev": "vitest --config vitest.browser.config.ts",
     "docs": "npm run build && astro build",
     "docs:dev": "npm run build && astro dev",
