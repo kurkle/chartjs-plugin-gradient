@@ -41,5 +41,9 @@ jobs:
         with:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
           pattern: "./dist/*.{js,cjs}"
-          build-script: "npm run build"
+          # The action also builds the base checkout, which may lack build:bundles.
+          build-script: >-
+            bash -c "
+            script=$(node -p 'Object.hasOwn(require(\"./package.json\").scripts ?? {}, \"build:bundles\") ? \"build:bundles\" : \"build\"') || exit $?;
+            exec npm run \"$script\""
           install-script: "npm ci --ignore-scripts"
