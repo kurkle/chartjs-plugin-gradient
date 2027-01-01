@@ -7,7 +7,7 @@ const toRGBs = (l) => (l <= 0.0031308 ? l * 12.92 : l ** (1.0 / 2.4) * 1.055 - 0
 // IEC 61966-2-1:1999
 const fromRGBs = (srgb) => (srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4)
 
-function interpolate(percent, startColor, endColor, alphaPercent = percent) {
+function interpolate(percent, startColor, endColor) {
   const start = startColor.color.rgb
   const startR = fromRGBs(start.r / 255)
   const startG = fromRGBs(start.g / 255)
@@ -19,11 +19,20 @@ function interpolate(percent, startColor, endColor, alphaPercent = percent) {
   const endB = fromRGBs(end.b / 255)
 
   return color({
-    a: start.a + alphaPercent * (end.a - start.a),
+    a: start.a + percent * (end.a - start.a),
     b: Math.round(toRGBs(startB + percent * (endB - startB)) * 255),
     g: Math.round(toRGBs(startG + percent * (endG - startG)) * 255),
     r: Math.round(toRGBs(startR + percent * (endR - startR)) * 255),
   })
+}
+
+function colorBetween(percent, startColor, endColor) {
+  if (!startColor || !endColor) {
+    // Outside the stops the nearest one applies; a value without a position matches neither.
+    return (startColor ?? endColor)?.color
+  }
+  const fraction = (percent - startColor.stop) / (endColor.stop - startColor.stop)
+  return interpolate(fraction, startColor, endColor)
 }
 
 /**
@@ -51,14 +60,5 @@ export function getInterpolatedColorByValue(state, keyOption, datasetIndex, valu
       endColor = stopColor
     }
   }
-  if (!endColor) {
-    return startColor
-  }
-  // Keep the historical scale-wide fraction when alpha rises; use the stop-local
-  // fraction when alpha falls so a fade out reaches zero at the next stop.
-  const alphaPercent =
-    endColor.color.rgb.a < startColor.color.rgb.a
-      ? (percent - startColor.stop) / (endColor.stop - startColor.stop)
-      : percent
-  return interpolate(percent, startColor, endColor, alphaPercent)
+  return colorBetween(percent, startColor, endColor)
 }
